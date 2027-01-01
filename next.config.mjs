@@ -1,4 +1,5 @@
 import withPWA from "@ducanh2912/next-pwa";
+import createMDX from "@next/mdx";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -15,6 +16,10 @@ const nextConfig = {
   trailingSlash: true,
 };
 
+// Blog posts live in content/blog/*.mdx and are imported by app/blog.
+// See CLAUDE.md → "Publishing a blog post".
+const withMDX = createMDX({});
+
 export default withPWA({
   dest: "public",
   cacheOnFrontEndNav: true,
@@ -24,4 +29,4 @@ export default withPWA({
   workboxOptions: {
     disableDevLogs: true,
   },
-})(nextConfig);
+})(withMDX(nextConfig));

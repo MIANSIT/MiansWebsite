@@ -1,0 +1,63 @@
+export const metadata = {
+  title: "How We Built a Multi-Tenant SaaS on Postgres Row-Level Security",
+  excerpt:
+    "One codebase, one database, hundreds of isolated stores. Here's how we used Postgres row-level security to build Shei Hoise, and why enforcing tenant isolation in the database beats doing it in application code.",
+  date: "2027-01-01",
+  category: "Engineering",
+  author: "MIANS Team",
+  caseStudy: "shei-hoise",
+};
+
+Every SaaS founder hits the same question early: when one customer signs up, how do you make sure they can never see another customer's data? Get it wrong and you don't have a bug, you have a breach.
+
+When we built [Shei Hoise](/case-studies/shei-hoise), our multi-tenant e-commerce platform for f-commerce sellers, this question shaped the architecture from day one. Each merchant gets their own storefront, product catalogue, orders, courier connections and marketing settings. All of it runs from a single Next.js codebase and a single Postgres database.
+
+Here's how we made that safe, and what we'd tell any founder planning a multi-tenant product.
+
+## The three ways to do multi-tenancy
+
+There are three common patterns, and each one trades cost against isolation:
+
+- **Database per tenant.** Strongest isolation, but every new customer means a new database to provision, migrate, back up and monitor. It gets expensive and operationally heavy fast.
+- **Schema per tenant.** One database, one schema per customer. Better, but migrations still have to run once per tenant, and the number of schemas keeps growing.
+- **Shared tables with a tenant column.** Every row carries a `store_id`. It's cheap and simple to operate, and it's how most SaaS products start.
+
+The third option is the right default for most products. Its weakness is that isolation depends on every single query remembering to filter by tenant. One missing `WHERE store_id = ...` in one endpoint, and a merchant sees someone else's orders.
+
+## Moving isolation into the database
+
+Postgres row-level security (RLS) fixes that weakness. Instead of trusting application code to add the filter, you attach a policy to the table, and Postgres applies it to every query automatically.
+
+In simplified form, a policy looks like this:
+
+```sql
+alter table orders enable row level security;
+
+create policy "merchants see only their own orders"
+  on orders
+  for all
+  using (store_id = current_store_id());
+```
+
+Once this is in place, a query like `select * from orders` only returns the current merchant's rows, even if the developer forgot to filter. The isolation lives in the data layer, not in hundreds of individual queries.
+
+That's the key property we wanted for Shei Hoise: one merchant's data is structurally unable to reach another merchant, whatever happens in the application code above it.
+
+## What RLS asks of you
+
+RLS isn't free. A few things we learned to take seriously:
+
+- **Every table needs a policy.** A table with RLS turned off is a table with no isolation. We treat "RLS enabled + policy written" as part of the definition of done for any new table.
+- **Index your tenant column.** Policies add a filter to every query. Without an index on `store_id`, that filter turns into slow scans as data grows.
+- **Be careful with privileged roles.** Service-role or admin connections usually bypass RLS. Keep them on the server, use them only where you truly need cross-tenant access, and never send them to the browser.
+- **Test isolation directly.** Write tests that log in as merchant A and try to read merchant B's data. Those tests should fail loudly if anyone ever weakens a policy.
+
+## Why this matters for founders
+
+For a founder, multi-tenant architecture isn't an engineering detail. It decides:
+
+- **Your cost per customer.** Shared infrastructure means adding a merchant costs close to nothing.
+- **Your security story.** "Isolation is enforced by the database" is a much stronger answer for customers than "we're careful in our code".
+- **How fast you can ship.** Developers build features without re-implementing tenant filtering in every endpoint.
+
+If you're planning a SaaS product and want to get the foundation right the first time, that's exactly the kind of work we do. [Tell us about your product](/contact) and we'll walk through the architecture with you.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { BLOG_POSTS } from "./posts";
+import { getAllPosts } from "@/lib/blog";
 
 export const metadata: Metadata = {
   title: "Blog — Insights on Design, Development & Digital Strategy",
@@ -30,7 +30,8 @@ function formatDate(dateStr: string) {
   });
 }
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getAllPosts();
   return (
     <main style={{ background: "var(--bg)", minHeight: "100vh" }}>
       <Navbar />
@@ -57,8 +58,8 @@ export default function BlogPage() {
             className='font-hind text-lg max-w-2xl leading-relaxed'
             style={{ color: "var(--text-secondary)" }}
           >
-            Thoughts on design, development, and digital strategy from the MIANS
-            team.
+            Lessons from the products we build: SaaS architecture, booking
+            systems, e-commerce, and shipping software that works.
           </p>
         </div>
       </section>
@@ -67,7 +68,7 @@ export default function BlogPage() {
       <section className='py-14 md:py-20 px-6'>
         <div className='max-w-7xl mx-auto'>
           <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-            {BLOG_POSTS.map((post) => (
+            {posts.map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}

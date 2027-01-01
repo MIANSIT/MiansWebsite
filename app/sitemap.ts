@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
+import { getAllPosts } from "@/lib/blog";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.miansofficial.com";
 
   const services = [
@@ -19,14 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "priority-carpet-clean",
   ];
 
-  const blogPosts = [
-    "why-your-business-needs-a-custom-website",
-    "the-roi-of-good-ui-ux-design",
-    "digital-transformation-roadmap-for-small-businesses",
-    "nextjs-vs-traditional-websites",
-    "branding-mistakes-startups-make",
-    "why-seo-matters-for-new-websites",
-  ];
+  const blogPosts = await getAllPosts();
 
   return [
     {
@@ -71,9 +65,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    ...blogPosts.map((slug) => ({
-      url: `${baseUrl}/blog/${slug}`,
-      lastModified: new Date(),
+    ...blogPosts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.date),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),

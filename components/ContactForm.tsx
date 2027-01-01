@@ -2,31 +2,114 @@
 
 import { useState } from "react";
 import AnimatedSection from "@/components/AnimatedSection";
+import {
+  BOOKING_URL,
+  CONTACT_EMAIL,
+  WEB3FORMS_KEY,
+  WHATSAPP_NUMBER,
+  trackEvent,
+} from "@/lib/site-config";
 
 const services = [
-  "Web Development",
-  "UI/UX Design",
-  "Branding",
-  "IT Consulting",
+  "MVP / New Product",
+  "SaaS Platform",
+  "Booking System",
+  "Dashboard / Internal Tool",
+  "API & Backend",
   "E-Commerce",
-  "Lead Generation",
+  "UI/UX Design",
   "Other",
 ];
+
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "Hi MIANS, I'd like to talk about a project.",
+)}`;
+
+function buildMailto(data: Record<string, string>) {
+  const body = [
+    `Name: ${data.name}`,
+    `Email: ${data.email}`,
+    data.phone && `Phone: ${data.phone}`,
+    data.company && `Company: ${data.company}`,
+    data.services && `Services: ${data.services}`,
+    data.budget && `Budget: ${data.budget}`,
+    "",
+    data.message,
+  ]
+    .filter((line) => line !== undefined && line !== "")
+    .join("\n");
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `Project inquiry from ${data.name}`,
+  )}&body=${encodeURIComponent(body)}`;
+}
 
 export default function ContactForm() {
   const [selected, setSelected] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentByEmailApp, setSentByEmailApp] = useState(false);
 
   const toggleService = (s: string) =>
     setSelected((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    // Hidden honeypot field: real visitors leave it empty, bots fill it in.
+    if (form.get("botcheck")) return;
+
+    const data: Record<string, string> = {
+      name: String(form.get("name") ?? "").trim(),
+      email: String(form.get("email") ?? "").trim(),
+      phone: String(form.get("phone") ?? "").trim(),
+      company: String(form.get("company") ?? "").trim(),
+      services: selected.join(", "),
+      budget: String(form.get("budget") ?? ""),
+      message: String(form.get("message") ?? "").trim(),
+    };
+
+    setError(null);
+
+    // No form service configured: hand the message to the visitor's email
+    // app instead of pretending it was sent.
+    if (!WEB3FORMS_KEY) {
+      window.location.href = buildMailto(data);
+      trackEvent("generate_lead", { method: "mailto", budget: data.budget });
+      setSentByEmailApp(true);
+      setSubmitted(true);
+      return;
+    }
+
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New project inquiry from ${data.name}`,
+          from_name: "MIANS Website",
+          replyto: data.email,
+          ...data,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || `Request failed (${res.status})`);
+      }
+      trackEvent("generate_lead", { method: "form", budget: data.budget });
+      setSubmitted(true);
+    } catch {
+      setError(
+        "Your message couldn't be sent. Please try again, or email us directly.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -131,8 +214,8 @@ export default function ContactForm() {
                 {[
                   {
                     label: "Email",
-                    value: "miansofficial@gmail.com",
-                    href: "mailto:miansofficial@gmail.com?subject=Project%20Inquiry%20from%20Website",
+                    value: CONTACT_EMAIL,
+                    href: `mailto:${CONTACT_EMAIL}?subject=Project%20Inquiry%20from%20Website`,
                     icon: (
                       <svg
                         className='w-4 h-4'
@@ -240,6 +323,33 @@ export default function ContactForm() {
                 ))}
               </div>
 
+              <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3'>
+                {BOOKING_URL && (
+                  <a
+                    href={BOOKING_URL}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    onClick={() => trackEvent("book_call_click")}
+                    className='btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm'
+                  >
+                    Book a Free 30-min Call
+                  </a>
+                )}
+                <a
+                  href={WHATSAPP_URL}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  onClick={() => trackEvent("whatsapp_click")}
+                  className={`${
+                    BOOKING_URL ? "btn-outline" : "btn-primary"
+                  } inline-flex items-center justify-center gap-2 px-5 py-3 text-sm ${
+                    BOOKING_URL ? "" : "sm:col-span-2 lg:col-span-1 xl:col-span-2"
+                  }`}
+                >
+                  Chat on WhatsApp
+                </a>
+              </div>
+
               <div
                 className='border p-5'
                 style={{
@@ -309,18 +419,42 @@ export default function ContactForm() {
                   className='font-poppins font-semibold text-xl mb-2'
                   style={{ color: "var(--text-primary)" }}
                 >
-                  Message Received
+                  {sentByEmailApp ? "Almost There" : "Message Received"}
                 </h3>
                 <p
                   className='font-hind'
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  Thank you for reaching out. We'll get back to you within 24
-                  hours.
+                  {sentByEmailApp
+                    ? "Your email app should have opened with your message ready. Press send there and we'll reply within 24 hours."
+                    : "Thank you for reaching out. We'll get back to you within 24 hours."}
                 </p>
+                {sentByEmailApp && (
+                  <p
+                    className='font-hind text-sm mt-3'
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    Nothing opened? Email us at{" "}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className='hover-underline'
+                      style={{ color: "var(--text-secondary)" }}
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                  </p>
+                )}
               </div>
             ) : (
               <form onSubmit={handleSubmit} className='space-y-5'>
+                <input
+                  type='checkbox'
+                  name='botcheck'
+                  tabIndex={-1}
+                  autoComplete='off'
+                  className='hidden'
+                  aria-hidden
+                />
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
                   <div>
                     <label
@@ -332,6 +466,8 @@ export default function ContactForm() {
                     <input
                       required
                       type='text'
+                      name='name'
+                      autoComplete='name'
                       placeholder='Your full name'
                       className='form-input w-full px-4 py-3 text-sm'
                     />
@@ -346,6 +482,8 @@ export default function ContactForm() {
                     <input
                       required
                       type='email'
+                      name='email'
+                      autoComplete='email'
                       placeholder='your@email.com'
                       className='form-input w-full px-4 py-3 text-sm'
                     />
@@ -361,6 +499,8 @@ export default function ContactForm() {
                     </label>
                     <input
                       type='tel'
+                      name='phone'
+                      autoComplete='tel'
                       placeholder='+1 234 567 890'
                       className='form-input w-full px-4 py-3 text-sm'
                     />
@@ -374,6 +514,8 @@ export default function ContactForm() {
                     </label>
                     <input
                       type='text'
+                      name='company'
+                      autoComplete='organization'
                       placeholder='Your company'
                       className='form-input w-full px-4 py-3 text-sm'
                     />
@@ -421,13 +563,16 @@ export default function ContactForm() {
                   >
                     Budget Range
                   </label>
-                  <select className='form-input w-full px-4 py-3 text-sm appearance-none cursor-pointer'>
+                  <select
+                    name='budget'
+                    className='form-input w-full px-4 py-3 text-sm appearance-none cursor-pointer'
+                  >
                     <option value=''>Select a range</option>
-                    <option>Less than $1,000</option>
-                    <option>$1,000 — $5,000</option>
+                    <option>Under $5,000</option>
                     <option>$5,000 — $15,000</option>
                     <option>$15,000 — $50,000</option>
                     <option>$50,000+</option>
+                    <option>Not sure yet</option>
                   </select>
                 </div>
 
@@ -440,11 +585,31 @@ export default function ContactForm() {
                   </label>
                   <textarea
                     required
+                    name='message'
                     rows={5}
                     placeholder='Tell us about your project, goals, and timeline...'
                     className='form-input w-full px-4 py-3 text-sm resize-none'
                   />
                 </div>
+
+                {error && (
+                  <p
+                    role='alert'
+                    className='font-hind text-sm border px-4 py-3'
+                    style={{
+                      borderColor: "var(--border-hover)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    {error}{" "}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className='underline'
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                  </p>
+                )}
 
                 <button
                   type='submit'

@@ -1,0 +1,69 @@
+export const metadata = {
+  title: "Building a Multivendor Marketplace: What It Takes and What Drives the Cost",
+  excerpt:
+    "A marketplace is much more than an online store with extra sellers. Here are the parts every multivendor platform needs, the decisions that drive cost, and how to scope a first version.",
+  date: "2027-01-01",
+  category: "E-Commerce",
+  author: "MIANS Team",
+  caseStudy: "multivendor-marketplace-platform",
+};
+
+"We want to build a marketplace" is one of the most common requests we get. It's also one of the most underestimated.
+
+A regular online store has one seller. A marketplace has many sellers, each running their own business inside your platform, while customers expect a single, smooth shopping experience. That difference touches almost every part of the system.
+
+We recently built a [multivendor marketplace and business management platform](/case-studies/multivendor-marketplace-platform) for an e-commerce client. Here's what we learned about what these platforms really need.
+
+## The three sides of a marketplace
+
+Every marketplace serves three groups, and each needs its own interface.
+
+### Customers
+
+Customers want to browse, search and buy without thinking about who the seller is. The hardest part here is the **cart and checkout**. A customer might buy from three vendors in one order, but they should see one cart, pay once and get clear updates on every item.
+
+### Vendors
+
+Each vendor needs their own dashboard to:
+
+- Add and manage products and prices
+- Control stock levels
+- See and fulfil their orders
+- Track their sales and performance
+
+Vendors should only ever see their own data, which makes permissions a core part of the design, not an afterthought.
+
+### The platform owner
+
+You, as the operator, need a view across everything: approving vendors, setting commissions, handling disputes and seeing sales across the whole marketplace.
+
+## The technical decisions that matter
+
+- **Architecture.** For our client, we built a decoupled system: a Next.js storefront and dashboards on top of a NestJS REST API, backed by PostgreSQL. Keeping the API separate means new apps, such as a mobile app or vendor tools, can use the same backend later.
+- **Real-time inventory.** When several vendors sell through one storefront, stock levels must stay in sync. Overselling breaks trust fast.
+- **Order splitting.** One customer order becomes several vendor orders behind the scenes, each with its own status and fulfilment.
+- **Commissions and payouts.** Decide early how you take your cut and how vendors get paid. This affects your data model and your choice of payment provider.
+- **Performance.** A marketplace storefront shows a lot of products from many sources. It has to stay fast as the catalogue grows.
+
+## What drives the cost
+
+Every marketplace is different, so we don't believe in one-size price lists. These are the factors that move a budget up or down the most:
+
+- **Payments.** Collecting money and paying vendors automatically (split payments) is far more complex than paying vendors manually at the end of each month.
+- **Number of user roles.** Each role, such as customer, vendor, vendor staff and admin, adds screens, permissions and testing.
+- **Vendor onboarding.** Self-service sign-up with verification costs more than adding vendors by hand.
+- **Integrations.** Couriers, accounting tools, ERPs and marketing platforms each add work.
+- **Mobile apps.** A web platform comes first. Native apps add a significant extra phase.
+
+## How to scope version one
+
+The marketplaces that launch well start narrow. A solid first version usually includes:
+
+1. A storefront with search, product pages, cart and a single checkout
+2. Vendor dashboards for products, stock and orders
+3. An admin panel for vendors and orders
+4. One payment method and a simple payout process
+
+Then add automation, integrations and apps once real vendors and customers show you what they need.
+
+If you're planning a marketplace, we're happy to help you scope the first version. [Tell us about your idea](/contact).

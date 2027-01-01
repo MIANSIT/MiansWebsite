@@ -1,0 +1,58 @@
+export const metadata = {
+  title: "Moving a Live SaaS to a Self-Hosted VPS Without Losing Data",
+  excerpt:
+    "We moved Shei Hoise's entire production system to a new self-hosted server with zero data loss. Here's what made it possible, and the checklist we'd give any founder thinking about leaving managed cloud services.",
+  date: "2027-01-01",
+  category: "DevOps",
+  author: "MIANS Team",
+  caseStudy: "shei-hoise",
+};
+
+Managed cloud services are a great way to launch. You get a database, authentication and storage in minutes, and you don't think about servers at all.
+
+Then the product grows. The bill grows with it, and you realise that your data, your uptime and your costs depend on one vendor's pricing page.
+
+We hit that point with [Shei Hoise](/case-studies/shei-hoise), our multi-tenant e-commerce platform. We moved the whole production system, including the database and every merchant's store, to a new self-hosted VPS with zero data loss. This post covers what made that possible, and what we'd check before trying it.
+
+## What made the move possible
+
+A migration like this is only as easy as the decisions made long before it. Three of ours mattered most.
+
+### 1. Everything runs in containers
+
+Shei Hoise runs on a self-hosted Supabase deployment, containerised with Docker. The database, the API layer and the supporting services are all defined in configuration files, not set up by hand on a server.
+
+That means "move to a new server" becomes "run the same containers somewhere else", not "remember how we configured the old machine two years ago".
+
+### 2. Deployments are automated
+
+Our CI/CD pipeline runs on GitHub Actions. Every deployment goes through the same scripted steps. Pointing it at a new server was a configuration change, not a rebuild of our release process.
+
+### 3. We own the stack
+
+Because we chose open-source building blocks, nothing in the platform depends on features only one cloud provider offers. We could move because there was nothing holding us in place.
+
+## A migration checklist
+
+If you're planning a similar move, these are the questions we'd answer first:
+
+- **Can you rebuild the whole system from code?** If any part of production was configured by clicking around a dashboard, write it down or script it before you move.
+- **Have you tested a restore?** A backup you've never restored is a hope, not a backup. Restore into a test environment and check the data before the real migration.
+- **What's your cut-over plan?** Decide how you'll stop writes on the old system, copy the final data, switch DNS and confirm the new system works. Do it at a low-traffic time.
+- **How will you verify the data?** Compare row counts and spot-check important records, such as orders and payments, between the old and new databases.
+- **What's your rollback plan?** Keep the old system intact until you're confident in the new one.
+- **Who owns the server now?** Self-hosting means security updates, monitoring, backups and disk space are your responsibility. Plan for that work before you move, not after.
+
+## Is self-hosting right for you?
+
+Not always. If you're pre-launch or still searching for product-market fit, managed services usually make sense. Your time is better spent on the product.
+
+Self-hosting starts to pay off when:
+
+- Your cloud bill has become a meaningful part of your costs.
+- You need control over where data lives or how it's handled.
+- You have, or can hire, the skills to run infrastructure reliably.
+
+The most useful step is the same in both cases: build so that you *could* move. Containers, automated deployments and open-source components keep your options open, whatever you decide later.
+
+If you want help planning a migration, or building a product that won't lock you in, [let's talk](/contact).

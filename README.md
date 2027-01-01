@@ -1,6 +1,8 @@
 # MIANS Website
 
-Modern website for MIANS Digital Agency — built with Next.js 14, TypeScript, and Tailwind CSS.
+Modern website for MIANS — built with Next.js 14, TypeScript, Tailwind CSS and MDX.
+
+**See [CLAUDE.md](CLAUDE.md) for how the site works, coding rules, and how to publish a blog post.**
 
 ## Tech Stack
 - **Framework**: Next.js 14 (App Router)

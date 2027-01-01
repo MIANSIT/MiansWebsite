@@ -1,0 +1,57 @@
+export const metadata = {
+  title: "Meta Conversions API for E-Commerce: Why the Pixel Alone Isn't Enough",
+  excerpt:
+    "Ad blockers and browser privacy features hide a growing share of your sales from Meta. Here's how the Conversions API fills the gap, and how we built it into every store on Shei Hoise.",
+  date: "2027-01-01",
+  category: "E-Commerce",
+  author: "MIANS Team",
+  caseStudy: "shei-hoise",
+};
+
+If you sell through Facebook and Instagram ads, the Meta Pixel is how Meta learns which ads lead to sales. It uses that data to decide who sees your ads next. When the Pixel misses sales, Meta optimises on incomplete information, and your cost per order goes up.
+
+The problem is that the Pixel misses more sales every year.
+
+## Why browser tracking is losing data
+
+The Pixel is a script that runs in your customer's browser. That makes it easy to block:
+
+- **Ad blockers** stop the script from loading at all.
+- **Browser privacy features** limit cookies and cross-site tracking.
+- **Mobile privacy settings** let users opt out of app tracking.
+- **Slow connections** can close the page before the event fires.
+
+Every one of those cases is a real sale that Meta never hears about. From the ad platform's point of view, that ad didn't convert.
+
+## What the Conversions API does
+
+The Meta Conversions API (often shortened to CAPI) sends the same events, such as `ViewContent`, `AddToCart` and `Purchase`, directly from your server to Meta. No browser script is involved, so ad blockers and browser restrictions don't affect it.
+
+The recommended setup is to run **both**:
+
+1. The Pixel fires in the browser, as it always has.
+2. Your server sends the same event through the Conversions API.
+3. Both events carry the same `event_id`, so Meta **deduplicates** them and counts the sale once.
+
+When the browser event gets blocked, the server event still arrives. When both arrive, Meta keeps one. Either way, the sale is counted.
+
+## Doing it properly
+
+A Conversions API integration is easy to get half right. The parts that matter:
+
+- **Hash customer data.** Details like email and phone number must be normalised and hashed with SHA-256 before they're sent. Meta matches on the hash, not the raw value.
+- **Deduplicate correctly.** Without a shared `event_id`, you double-count every sale and your reports become useless.
+- **Send the right events at the right moment.** A `Purchase` should fire when an order is actually confirmed, not when someone lands on a thank-you page.
+- **Keep one configuration per store.** If you run several shops or brands, each one needs its own Pixel ID and access token.
+
+## How we built it into Shei Hoise
+
+On [Shei Hoise](/case-studies/shei-hoise), our e-commerce platform for f-commerce sellers, this is built into every store by default. Each merchant adds their own Meta Pixel and Conversions API settings in the dashboard. The platform then fires events from both the browser and the server, hashed and deduplicated, with no code and no marketing specialist needed.
+
+For most small sellers, this kind of setup would normally mean hiring a developer or an agency. Building it into the platform means every merchant gets accurate ad data from day one.
+
+## Should you set it up?
+
+If you spend money on Meta ads and sell online, yes. Better conversion data helps Meta's optimisation, which usually means better-targeted ads for the same budget.
+
+Whether you need CAPI added to an existing store or you're building a commerce product that should include it from the start, [get in touch](/contact). We've built it, and we can build it for you.

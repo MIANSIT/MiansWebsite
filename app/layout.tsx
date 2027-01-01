@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Hind } from "next/font/google";
 import ThemeProvider from "@/components/ThemeProvider";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -189,6 +190,7 @@ export default function RootLayout({
       </head>
       <body className='font-hind'>
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
