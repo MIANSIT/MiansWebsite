@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Projects", href: "/#projects" },
   { label: "Product", href: "/#products" },
   { label: "Case Studies", href: "/#case-studies" },
+  { label: "Blog", href: "/blog" },
   { label: "Services", href: "/#services" },
   { label: "About", href: "/#about" },
   { label: "Brand", href: "/brand-guideline" },
@@ -60,7 +61,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className='hidden lg:flex items-center gap-7'>
+        <nav className='hidden lg:flex items-center gap-5 xl:gap-7'>
           {navLinks.map((link) => (
             <Link
               key={link.href}

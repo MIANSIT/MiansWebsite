@@ -29,14 +29,14 @@ export default function CaseStudiesSection() {
         {/* 4-in-a-row grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-8 md:mb-12">
           {caseStudies.map((cs, i) => (
-            <AnimatedSection key={cs.slug} delay={i * 70}>
+            <AnimatedSection key={cs.slug} delay={i * 70} className="h-full">
               <Link
                 href={`/case-studies/${cs.slug}`}
-                className="group block border overflow-hidden transition-all duration-300 hover:border-[var(--border-hover)]"
+                className="group h-full flex flex-col border overflow-hidden transition-all duration-300 hover:border-[var(--border-hover)]"
                 style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 {/* Image */}
-                <div className="relative overflow-hidden" style={{ height: '180px' }}>
+                <div className="relative overflow-hidden flex-shrink-0" style={{ height: '180px' }}>
                   <img
                     src={cs.image}
                     alt={cs.title}
@@ -60,12 +60,12 @@ export default function CaseStudiesSection() {
                 </div>
 
                 {/* Content */}
-                <div className="p-4">
-                  <h3 className="font-poppins font-semibold text-base text-[var(--text-primary)] mb-1.5 leading-snug">{cs.title}</h3>
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="font-poppins font-semibold text-base text-[var(--text-primary)] mb-1.5 leading-snug line-clamp-2">{cs.title}</h3>
                   <p className="font-hind text-xs text-[var(--text-secondary)] leading-relaxed mb-4 line-clamp-2">{cs.tagline}</p>
 
                   {/* CTA arrow */}
-                  <div className="flex items-center gap-1.5 font-hind text-[10px] uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="mt-auto flex items-center gap-1.5 font-hind text-[10px] uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>
                     <span className="group-hover:text-[var(--text-primary)] transition-colors duration-200">Read Study</span>
                     <svg
                       className="w-2.5 h-2.5 group-hover:translate-x-1 transition-transform duration-200"

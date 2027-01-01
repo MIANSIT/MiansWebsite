@@ -148,15 +148,15 @@ export default function ProjectsSection() {
         {/* Projects grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {filtered.map((project, i) => (
-            <AnimatedSection key={project.title} delay={i * 60}>
+            <AnimatedSection key={project.title} delay={i * 60} className="h-full">
               <a
                 href={project.href}
                 target={project.href !== '#' ? '_blank' : undefined}
                 rel="noopener noreferrer"
-                className="project-card block group overflow-hidden"
+                className="project-card h-full flex flex-col group overflow-hidden"
               >
                 {/* Image */}
-                <div className="relative overflow-hidden" style={{ height: '200px' }}>
+                <div className="relative overflow-hidden flex-shrink-0" style={{ height: '200px' }}>
                   {project.local ? (
                     <Image
                       src={project.image}
@@ -194,14 +194,14 @@ export default function ProjectsSection() {
                 </div>
 
                 {/* Content */}
-                <div className="p-5">
+                <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-poppins font-semibold text-[var(--text-primary)] text-base mb-1.5">
                     {project.title}
                   </h3>
-                  <p className="font-hind text-[var(--text-secondary)] text-sm leading-relaxed mb-4 transition-colors line-clamp-3 md:line-clamp-none">
+                  <p className="font-hind text-[var(--text-secondary)] text-sm leading-relaxed mb-4 transition-colors line-clamp-3">
                     {project.longDesc}
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mt-auto flex flex-wrap gap-1.5">
                     {project.tags.map((tag) => (
                       <span key={tag} className="tech-tag">{tag}</span>
                     ))}
